@@ -9,13 +9,12 @@ class Order {
     this.customerPhone = data.customerPhone;
     this.customerName = data.customerName || null;
 
-    this.orderType = data.orderType; // "TAKEAWAY" | "DELIVERY"
-
+    this.orderType = data.orderType || "TAKEAWAY";
     this.items = data.items || [];
 
     this.subTotal = data.subTotal || 0;
     this.deliveryFee = data.deliveryFee || 0;
-    this.totalAmount = data.totalAmount || 0;
+    this.totalAmount = data.totalAmount || (this.subTotal + this.deliveryFee);
 
     this.status = data.status || "PENDING";
     this.statusHistory = data.statusHistory || [];
@@ -31,6 +30,16 @@ class Order {
 
     this.cancelReason = data.cancelReason || null;
     this.cancelledAt = data.cancelledAt || null;
+
+    // === Auto-initialize status history if empty ===
+    if (this.statusHistory.length === 0) {
+      this.statusHistory.push({
+        status: this.status,
+        timestamp: this.createdAt,
+        changedBy: "customer",
+        notes: "Order created successfully"
+      });
+    }
   }
 
   toJSON() {
